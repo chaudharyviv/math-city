@@ -17,6 +17,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #q{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:min(94%,640px);text-align:center;background:#000a;border:2px solid var(--c);border-radius:14px;padding:10px;font-size:clamp(17px,3.4vw,28px);font-weight:800;z-index:3}
 #bar{height:6px;background:var(--y);border-radius:4px;margin-top:8px}
 #msg{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(94%,560px);text-align:center;font-weight:700;z-index:3;min-height:22px}
+#msg.miss{background:#000e;border:2px solid var(--p);border-radius:14px;padding:12px;z-index:6}
+#ok{display:block;margin:10px auto 0;background:var(--p);border:0;border-radius:12px;padding:12px 34px;font-weight:800}
 #guns{position:absolute;bottom:14px;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:3}
 #guns button{background:#000a;border:2px solid #666;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
 #guns button.on{border-color:var(--y);box-shadow:0 0 14px var(--y)}
@@ -74,12 +76,13 @@ if(w.boss)f.innerHTML=`<div id="boss"><i>👹</i><div id="hp"><div style="width:
 a.forEach(([t,v],i)=>{let b=document.createElement('button');b.className='bot';b.style.cssText=`left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:-${i*.5}s`;
 b.innerHTML=`<svg viewBox="0 0 100 120"><path d="M50 18V4" stroke="#3ee8ff" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#ff4fa3"/><rect x="18" y="16" width="64" height="44" rx="14" fill="#8fa3c7"/><circle cx="38" cy="37" r="9" fill="#ff4fa3"/><circle cx="62" cy="37" r="9" fill="#ff4fa3"/><rect x="6" y="64" width="88" height="54" rx="16" fill="#ffd23f"/></svg><b>${t}</b>`;
 b.onpointerdown=e=>shoot(e,b,v);f.append(b)});
-if(!w.boss&&Math.random()<.25){let b=document.createElement('button');b.className='barrel';b.textContent='🛢️';b.style.cssText='left:50%;top:54%';b.onpointerdown=e=>{pop(e,'❄️');b.remove();left=len+=10;$('msg').textContent='Freeze barrel! +10 seconds to think';beep(500,.3,'sine')};f.append(b)}}
+if(!w.boss&&Math.random()<.25){let b=document.createElement('button');b.className='barrel';b.textContent='🛢️';b.style.cssText='left:50%;top:54%';b.onpointerdown=e=>{if(!live)return;pop(e,'❄️');b.remove();left=len+=10;$('msg').textContent='Freeze barrel! +10 seconds to think';beep(500,.3,'sine')};f.append(b)}}
 function shoot(e,b,v){if(!live)return;live=0;total++;pop(e,gun?'💥':'✨');beep(gun?180:620);
 if(v===q.answer){right++;done++;streak++;score+=(gun?20:10)*(streak>=5?2:1);b.classList.add('dead');$('msg').textContent=streak>=5?'🧠 GENIUS MODE! Double points':P(['Great shot, ','Bullseye, ','Brilliant, '])+name+'!';hud();setTimeout(next,900)}
 else{b.classList.add('bad');fail('Not that one. ')}}
 function fail(p){live=0;lives--;streak=0;miss++;hud();beep(110,.4,'sawtooth');$('msg').textContent=p+q.why;
-setTimeout(()=>{if(lives<1)return end(0);$('msg').textContent='';ask()},4200)}
+let m=$('msg'),b=document.createElement('button');b.id='ok';b.textContent='Got it';m.className='miss';
+b.onclick=()=>{m.className='';m.textContent='';if(lives<1)return end(0);ask()};m.append(b);b.focus()}
 function next(){$('msg').textContent='';if(done<W[wi].count)return ask();
 if(wi==W.length-1)return end(1);wi++;done=0;lives=Math.min(3,lives+1);
 if(wi==1){$('g1').disabled=false;$('g1').textContent='💥 Multiply Shotgun (2)';setGun(1)}
