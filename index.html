@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent A: Math City</title>
+<meta name="claude:search" content="A cartoon shooting game that teaches Class 7 maths. Players shoot the robot carrying the right answer through three waves and a boss fight against Algebrotron. Neon night-city look, works with mouse or touch.">
+<style>
+:root{--y:#ffd23f;--c:#3ee8ff;--p:#ff4fa3}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0b0b23;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#game{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#0b0b23,#2b1055 70%,#5b1a6e);cursor:crosshair}
+#city{position:absolute;bottom:0;width:100%;height:45%}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;font-weight:700;z-index:3}
+#q{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:min(94%,640px);text-align:center;background:#000a;border:2px solid var(--c);border-radius:14px;padding:10px;font-size:clamp(17px,3.4vw,28px);font-weight:800;z-index:3}
+#bar{height:6px;background:var(--y);border-radius:4px;margin-top:8px}
+#msg{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(94%,560px);text-align:center;font-weight:700;z-index:3;min-height:22px}
+#guns{position:absolute;bottom:14px;left:0;right:0;display:flex;gap:10px;justify-content:center;z-index:3}
+#guns button{background:#000a;border:2px solid #666;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+#guns button.on{border-color:var(--y);box-shadow:0 0 14px var(--y)}
+#guns button:disabled{opacity:.4}
+</style>
+<div id="game">
+<svg id="city" viewBox="0 0 400 140" preserveAspectRatio="none"><path fill="#15102e" d="M0 140V60h40V20h45v55h30V5h55v80h35V40h50v45h30V15h50v60h30V45h35v95z"/><g fill="#ffd23f" opacity=".55"><path d="M50 35h8v10h-8zM66 55h8v10h-8zM128 25h9v11h-9zM148 50h9v11h-9zM215 58h9v10h-9zM295 32h9v11h-9zM312 56h9v10h-9zM375 62h8v10h-8z"/></g></svg>
+<div id="hud"><span id="lives"></span><span id="wave"></span><span id="score"></span></div>
+<div id="q"><span id="qt">Math City</span><div id="bar"></div></div>
+<div id="field"></div>
+<div id="msg"></div>
+<div id="guns"><button id="g0" class="on">🔫 Plus Pistol (1)</button><button id="g1" disabled>🔒 Multiply Shotgun (2)</button></div>
+</div>
+<style>
+.bot{position:absolute;width:clamp(78px,17vw,124px);background:none;border:0;transform:translate(-50%,-50%);animation:bob 2s ease-in-out infinite;z-index:2;cursor:crosshair}
+.bot svg{width:100%;display:block;filter:drop-shadow(0 0 10px var(--c))}
+.bot b{position:absolute;left:0;right:0;top:61%;font-size:clamp(17px,3.4vw,26px);color:#0b0b23}
+.bot.dead{animation:die .45s forwards}
+.bot.bad{animation:shake .35s}
+.barrel{position:absolute;font-size:50px;background:none;border:0;transform:translate(-50%,-50%);z-index:2;animation:bob 1.4s infinite}
+#boss{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);text-align:center;width:min(60%,220px);pointer-events:none}
+#boss i{font-size:clamp(70px,15vw,130px);font-style:normal;display:block;filter:drop-shadow(0 0 18px var(--p))}
+#hp{height:12px;background:#400;border-radius:8px;overflow:hidden}
+#hp div{height:100%;background:var(--p);transition:width .3s}
+.pop{position:absolute;font-size:60px;pointer-events:none;transform:translate(-50%,-50%);animation:pop .55s forwards;z-index:4}
+@keyframes bob{50%{margin-top:-12px}}
+@keyframes die{to{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(40deg)}}
+@keyframes shake{25%{margin-left:-10px}75%{margin-left:10px}}
+@keyframes pop{to{opacity:0;transform:translate(-50%,-120%) scale(1.8)}}
+#card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000b;z-index:10;padding:16px}
+#card div{background:#171136;border:2px solid var(--c);border-radius:20px;padding:26px;max-width:440px;text-align:center}
+#card h1{color:var(--y);font-size:30px;margin-bottom:10px}
+#card p{line-height:1.5;margin:10px 0}
+#card input{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--c);background:#0b0b23;color:#fff;width:100%;text-align:center;user-select:text;-webkit-user-select:text}
+#card button{margin-top:14px;background:var(--p);border:0;border-radius:12px;padding:12px 26px;font-weight:800}
+</style>
+<div id="card"><div id="cb"><h1>🕵️ Agent A: Math City</h1>
+<p>Professor Chaos sent robots to rob the city bank.<br>Solve the question, then <b>shoot the robot with the right answer</b>.</p>
+<p>Keep a notebook and pencil ready, Agent.</p>
+<input id="name" placeholder="Type your agent name" maxlength="18">
+<button id="go">Start mission</button></div></div>
+<script>
+const $=i=>document.getElementById(i),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)];
+const sg=n=>n<0?`(−${-n})`:n, fm=n=>String(n).replace('-','−');
+const W=[
+{n:'Wave 1: Integers',t:15,c:5,g(){let a=R(-15,15),b=R(-12,12),k=R(0,2);if(k==0)return[`${sg(a)} + ${sg(b)} = ?`,a+b,`Add them on a number line. Answer: ${fm(a+b)}`];if(k==1)return[`${sg(a)} − ${sg(b)} = ?`,a-b,`Subtracting is adding the opposite. Answer: ${fm(a-b)}`];a=R(-9,9);b=R(-9,9);return[`${sg(a)} × ${sg(b)} = ?`,a*b,`Same signs give +, different signs give −. Answer: ${fm(a*b)}`]}},
+{n:'Wave 2: Equations',t:20,c:5,g(){let x=R(2,12),m=R(2,6),b=R(1,15);return[`${m}x + ${b} = ${m*x+b}.  x = ?`,x,`Take ${b} from both sides: ${m}x = ${m*x}. Divide by ${m}: x = ${x}`]}},
+{n:'Wave 3: Bank Vault',t:25,c:5,g(){if(R(0,1)){let p=P([10,20,25,50,75]),n=P([40,80,120,200,400]);return[`${p}% of ₹${n} = ?`,n*p/100,`${p}/100 × ${n} = ${n*p/100}`]}let k=R(2,9),u=R(5,15);return[`${k} gold bars cost ₹${k*u}. ${k+2} bars cost?`,(k+2)*u,`One bar is ₹${u}, so ${k+2} bars are ₹${(k+2)*u}`]}},
+{n:'BOSS: Algebrotron',t:25,c:10,boss:1,g(){let x=R(2,10),k=R(0,2),m=R(2,7),b=R(1,12);if(k==0)return[`${m}x − ${b} = ${m*x-b}.  x = ?`,x,`Add ${b} to both sides, then divide by ${m}: x = ${x}`];if(k==1)return[`${m}(x + ${b}) = ${m*(x+b)}.  x = ?`,x,`Divide by ${m}: x + ${b} = ${x+b}. So x = ${x}`];return[`If x = ${x}, then ${m}x + ${b} = ?`,m*x+b,`Put ${x} in place of x: ${m} × ${x} + ${b} = ${m*x+b}`]}}];
+let wi,done,lives,score,streak,gun,q,left,len,live,miss,right,total,name='Agent A',ac,last;
+function beep(f,d=.12,ty='square'){try{ac=ac||new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function hud(){$('lives').textContent='❤️'.repeat(lives);$('wave').textContent=W[wi].n;$('score').textContent='⭐ '+score}
+function setGun(i){if(i&&$('g1').disabled)return;gun=i;$('g0').classList.toggle('on',!i);$('g1').classList.toggle('on',!!i)}
+function pop(e,t){let d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';$('game').append(d);setTimeout(()=>d.remove(),600)}
+function ask(){let w=W[wi];q=w.g();len=left=w.t;live=1;$('qt').textContent=q[0];
+let s=new Set([q[1]]);while(s.size<4)s.add(q[1]+P([-10,-5,-3,-2,-1,1,2,3,5,10]));
+let a=[...s].sort(()=>Math.random()-.5),f=$('field');f.innerHTML='';
+let pos=w.boss?[[15,38],[85,38],[24,67],[76,67]]:[[27,42],[73,42],[27,66],[73,66]];
+if(w.boss)f.innerHTML=`<div id="boss"><i>👹</i><div id="hp"><div style="width:${100-done*10}%"></div></div></div>`;
+a.forEach((v,i)=>{let b=document.createElement('button');b.className='bot';b.style.cssText=`left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:-${i*.5}s`;
+b.innerHTML=`<svg viewBox="0 0 100 120"><path d="M50 18V4" stroke="#3ee8ff" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#ff4fa3"/><rect x="18" y="16" width="64" height="44" rx="14" fill="#8fa3c7"/><circle cx="38" cy="37" r="9" fill="#ff4fa3"/><circle cx="62" cy="37" r="9" fill="#ff4fa3"/><rect x="6" y="64" width="88" height="54" rx="16" fill="#ffd23f"/></svg><b>${fm(v)}</b>`;
+b.onpointerdown=e=>shoot(e,b,v);f.append(b)});
+if(!w.boss&&Math.random()<.25){let b=document.createElement('button');b.className='barrel';b.textContent='🛢️';b.style.cssText='left:50%;top:54%';b.onpointerdown=e=>{pop(e,'❄️');b.remove();left=len+=10;$('msg').textContent='Freeze barrel! +10 seconds to think';beep(500,.3,'sine')};f.append(b)}}
+function shoot(e,b,v){if(!live)return;live=0;total++;pop(e,gun?'💥':'✨');beep(gun?180:620);
+if(v===q[1]){right++;done++;streak++;score+=(gun?20:10)*(streak>=5?2:1);b.classList.add('dead');$('msg').textContent=streak>=5?'🧠 GENIUS MODE! Double points':P(['Great shot, ','Bullseye, ','Brilliant, '])+name+'!';hud();setTimeout(next,900)}
+else{b.classList.add('bad');fail('Not that one. ')}}
+function fail(p){live=0;lives--;streak=0;miss++;hud();beep(110,.4,'sawtooth');$('msg').textContent=p+q[2];
+setTimeout(()=>{if(lives<1)return end(0);$('msg').textContent='';ask()},4200)}
+function next(){$('msg').textContent='';if(done<W[wi].c)return ask();
+if(wi==3)return end(1);wi++;done=0;lives=Math.min(3,lives+1);
+if(wi==1){$('g1').disabled=false;$('g1').textContent='💥 Multiply Shotgun (2)';setGun(1)}
+$('field').innerHTML='';
+card(`<h1>${W[wi].n}</h1><p>${['','🎁 New gun unlocked: <b>Multiply Shotgun</b><br>It earns double points. The robots now carry the value of x.','The robots reached the vault. Percentages and prices now.','👹 <b>Algebrotron</b> is here.<br>Every right answer takes 10% of his health.'][wi]}</p><p>+1 life</p><button id="go">Ready</button>`,()=>{hud();ask()})}
+function card(h,fn){live=0;$('cb').innerHTML=h;$('card').style.display='flex';$('go').onclick=()=>{$('card').style.display='none';fn()}}
+function end(win){$('field').innerHTML='';$('msg').textContent='';let ac=Math.round(right/total*100)||0,st=!win?0:ac>=90?3:ac>=75?2:1;
+card(win?`<h1>🏆 Math City is safe!</h1><p style="font-size:34px">${'⭐'.repeat(st)}</p><p><b>Agent ${name.replace(/</g,'')}</b><br>Score ${score} · Accuracy ${ac}% · Mistakes ${miss}</p><p>💎 Math Crystal recovered.<br>Next stop: Biology Jungle.</p><button id="go">Play again</button>`:`<h1>The robots got away</h1><p>You reached <b>${W[wi].n}</b> with ${score} points.<br>Every agent fails a mission. Go get them.</p><button id="go">Try again</button>`,start)}
+function start(){wi=done=score=streak=miss=right=total=0;lives=3;gun=0;$('g1').disabled=true;$('g1').textContent='🔒 Multiply Shotgun (2)';setGun(0);hud();ask()}
+function tick(t){let dt=Math.min((t-(last||t))/1000,.1);last=t;if(live&&$('card').style.display=='none'){left-=dt;if(left<=0)fail('Time up! ')}$('bar').style.width=Math.max(0,left/len*100||100)+'%';requestAnimationFrame(tick)}
+$('g0').onclick=()=>setGun(0);$('g1').onclick=()=>setGun(1);
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='1')setGun(0);if(e.key=='2')setGun(1)});
+$('go').onclick=()=>{name=$('name').value.trim().replace(/[<>&]/g,'')||'Agent A';$('card').style.display='none';start()};
+requestAnimationFrame(tick);
+</script><div id="ai" style="position:fixed;left:50%;top:118px;transform:translateX(-50%);width:min(92%,560px);z-index:5;pointer-events:none;text-align:center;font-weight:600;font-size:15px;color:#3ee8ff"></div>
+<button id="hint" style="position:fixed;right:12px;bottom:70px;z-index:5;background:#000a;border:2px solid #3ee8ff;border-radius:12px;padding:10px;font-weight:700">💡 Hint (H)</button>
+<script>
+let qid=0,hintP=null;
+const say=t=>$('ai').textContent=t;
+const ai=(kind,data)=>fetch('/ai',{method:'POST',body:JSON.stringify({kind,...data})}).then(r=>r.json()).then(r=>r.text||'').catch(()=>'');
+const _ask=ask;ask=function(){_ask();let id=++qid;say('');hintP=ai('hint',{q:q[0],answer:q[1]});
+ if(W[wi].boss)ai('taunt',{health:100-done*10}).then(t=>{if(id==qid&&live&&t&&!$('ai').textContent)say('👹 '+t)})};
+const _fail=fail;fail=function(p){_fail(p);let id=qid;say('');ai('coach',{q:q[0],solution:q[2]}).then(t=>{if(id==qid&&!live&&t)say('🤖 '+t)})};
+async function hint(){if(!live)return;let id=qid;say('💡 Thinking...');let t=await hintP;if(id==qid&&live)say('💡 '+(t||'Write down what you know. What is the first small step?'))}
+$('hint').onclick=hint;
+addEventListener('keydown',e=>{if(e.target.tagName!='INPUT'&&e.key.toLowerCase()=='h')hint()});
+</script></body></html>

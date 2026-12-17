@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: math-city
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GAME_PASSCODE
+        sync: false
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
