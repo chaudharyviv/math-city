@@ -7,16 +7,18 @@
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const OFFSETS = [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10];
 
-  // Builds a question with four different options. Likely mistakes go in `wrong`;
-  // any gap is filled with numbers close to the answer. `ok` rejects silly values.
-  function question(q, value, why, wrong = [], ok = () => true) {
-    const set = new Set([value]);
+  // Builds a question with four options that all differ in value. Values are whole
+  // numbers; `show` turns them into text. `must` options are always included,
+  // `wrong` holds likely mistakes, and any gap is filled with numbers `step`
+  // apart from the answer. `ok` rejects silly values.
+  function question(q, value, why, { wrong = [], must = [], ok = () => true, step = 1, show = fm } = {}) {
+    const set = new Set([value, ...must]);
     for (const w of shuffle(wrong.filter(ok))) if (set.size < 4) set.add(w);
     while (set.size < 4) {
-      const w = value + P(OFFSETS);
+      const w = value + P(OFFSETS) * step;
       if (ok(w)) set.add(w);
     }
-    return { q, options: [...set].map(fm), answer: 0, why };
+    return { q, options: [...set].map(show), answer: 0, why };
   }
 
   // One entry per chapter file. A chapter with no waves shows as "Coming soon".

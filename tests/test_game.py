@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -35,15 +36,21 @@ process.stdout.write(JSON.stringify(out));
 
 
 def num(s):
-    return int(s.replace("−", "-").strip("()"))
+    """Exact value of an option, so 0.5 and 0.50 count as the same number."""
+    return Fraction(s.replace("−", "-").strip("()"))
 
 
 def solve(q):
     """Works out the answer from the question text alone, separately from the JS."""
-    n = r"(\(−\d+\)|\d+)"
-    if m := re.fullmatch(rf"{n} ([+−×]) {n} = \?", q):
-        a, op, b = num(m[1]), m[2], num(m[3])
-        return {"+": a + b, "−": a - b, "×": a * b}[op]
+    if m := re.fullmatch(r"([\d.()−+×÷ ]+) = \?", q):
+        expr = re.sub(r"[\d.]+", lambda d: f"F('{d[0]}')", m[1])
+        return eval(expr.replace("−", "-").replace("×", "*").replace("÷", "/"), {"F": Fraction})
+    if m := re.fullmatch(r"One pen costs ₹([\d.]+)\. How many rupees do (\d+) pens cost\?", q):
+        return num(m[1]) * int(m[2])
+    if m := re.fullmatch(r"A ribbon ([\d.]+) m long is cut into (\d+) equal pieces\..*", q):
+        return num(m[1]) / int(m[2])
+    if m := re.fullmatch(r"Idli on multiples of (\d+), vada on multiples of (\d+)\..*", q):
+        return math.lcm(int(m[1]), int(m[2]))
     if m := re.fullmatch(r"(\d+)x ([+−]) (\d+) = (−?\d+)\.  x = \?", q):
         top = num(m[4]) - int(m[3]) if m[2] == "+" else num(m[4]) + int(m[3])
         assert top % int(m[1]) == 0, q
@@ -77,7 +84,7 @@ def waves(chapters):
 
 def test_map_has_seven_chapters(chapters):
     assert [c["id"] for c in chapters] == list(range(1, 8))
-    assert [c["id"] for c in chapters if c["waves"]] == [2, 3, 7]
+    assert [c["id"] for c in chapters if c["waves"]] == [2, 3, 4, 7]
 
 
 def test_exactly_one_option_is_correct(waves):
@@ -89,6 +96,24 @@ def test_exactly_one_option_is_correct(waves):
             right = solve(s["q"])
             assert values.count(right) == 1 and values[s["answer"]] == right, s
             assert s["why"], s
+
+
+def test_options_differ_in_value_and_are_written_cleanly(waves):
+    clean = r"−?(0|[1-9]\d*)(\.\d{0,3}[1-9])?"  # no 0.50, no 0.020000000000000004
+    for w in waves:
+        for s in w["samples"]:
+            assert len({num(o) for o in s["options"]}) == 4, s
+            for text in s["options"] + re.findall(r"\d+\.\d+", s["q"] + " " + s["why"]):
+                assert re.fullmatch(clean, text), (text, s)
+
+
+def test_integer_questions_offer_the_opposite_sign(chapters):
+    ch2 = next(c for c in chapters if c["id"] == 2)
+    for w in ch2["waves"]:
+        for s in w["samples"]:
+            right = solve(s["q"])
+            if right != 0:
+                assert -right in [num(o) for o in s["options"]], s
 
 
 def test_every_question_passes_the_prompt_allowlist(waves):

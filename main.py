@@ -26,10 +26,13 @@ def gate(c: HTTPBasicCredentials = Depends(basic)):
 
 # Only questions the game itself can produce are allowed into a prompt.
 ALLOWED = [re.compile(p) for p in (
-    r"[\d()−+× ]+= \?",
+    r"[\d.()−+×÷ ]+= \?",
     r"\d+x [+−] \d+ = [-−]?\d+\.  x = \?",
     r"\d+\(x \+ \d+\) = \d+\.  x = \?",
     r"If x = \d+, then \d+x \+ \d+ = \?",
+    r"One pen costs ₹\d+(\.\d+)?\. How many rupees do \d+ pens cost\?",
+    r"A ribbon \d+(\.\d+)? m long is cut into \d+ equal pieces\. Length of each piece in metres\?",
+    r"Idli on multiples of \d+, vada on multiples of \d+\. First number to get both\?",
     r"What is the (HCF|LCM) of \d+ and \d+\?",
     r"Square tiles must cover a \d+ ft by \d+ ft floor exactly\. Biggest tile side in ft\?",
     r"Pack \d+ kg and \d+ kg of rice separately in equal bags, none left\. Heaviest bag in kg\?",
