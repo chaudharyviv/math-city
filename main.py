@@ -31,6 +31,10 @@ ALLOWED = [re.compile(p) for p in (
     r"If x = \d+, then \d+x \+ \d+ = \?",
     r"\d+% of ₹\d+ = \?",
     r"\d+ gold bars cost ₹\d+\. \d+ bars cost\?",
+    r"What is the (HCF|LCM) of \d+ and \d+\?",
+    r"Square tiles must cover a \d+ ft by \d+ ft floor exactly\. Biggest tile side in ft\?",
+    r"Pack \d+ kg and \d+ kg of rice separately in equal bags, none left\. Heaviest bag in kg\?",
+    r"Strips of \d+ cm and \d+ cm make two torans of equal length\. Shortest length in cm\?",
 )]
 SYSTEM = ("You speak inside a maths game for a 12-year-old in India. Use simple English. "
           "Reply with ONE short sentence, under 25 words. Be kind and clean. No markdown.")

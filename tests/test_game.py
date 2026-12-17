@@ -3,6 +3,7 @@
 Needs Node (to run the chapter files) and pytest. Run: python -m pytest -q
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -52,6 +53,14 @@ def solve(q):
         return int(m[3]) // int(m[1]) - int(m[2])
     if m := re.fullmatch(r"If x = (\d+), then (\d+)x \+ (\d+) = \?", q):
         return int(m[2]) * int(m[1]) + int(m[3])
+    if m := re.fullmatch(r"What is the (HCF|LCM) of (\d+) and (\d+)\?", q):
+        return (math.gcd if m[1] == "HCF" else math.lcm)(int(m[2]), int(m[3]))
+    if m := re.fullmatch(r"Square tiles .*a (\d+) ft by (\d+) ft floor.*", q):
+        return math.gcd(int(m[1]), int(m[2]))
+    if m := re.fullmatch(r"Pack (\d+) kg and (\d+) kg of rice.*", q):
+        return math.gcd(int(m[1]), int(m[2]))
+    if m := re.fullmatch(r"Strips of (\d+) cm and (\d+) cm.*", q):
+        return math.lcm(int(m[1]), int(m[2]))
     raise AssertionError(f"no solver for: {q}")
 
 
