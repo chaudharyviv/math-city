@@ -104,3 +104,18 @@ def test_passcode_is_required():
 def test_ai_is_silent_when_groq_is_unavailable():
     r = TestClient(main.app).post("/ai", json={"kind": "taunt", "health": 50}, auth=("a", "test"))
     assert r.status_code == 200 and r.json() == {"text": ""}
+
+
+def test_game_scripts_load_only_with_the_passcode():
+    c = TestClient(main.app)
+    scripts = re.findall(r'<script src="([^"]+)"', (ROOT / "index.html").read_text(encoding="utf-8"))
+    assert sorted(scripts) == sorted(["/lib.js"] + [f"/chapters/{p.name}" for p in (ROOT / "chapters").glob("*.js")])
+    for url in scripts:
+        assert c.get(url).status_code == 401, url
+        assert c.get(url, auth=("a", "test")).status_code == 200, url
+
+
+def test_only_chapter_files_are_served():
+    c = TestClient(main.app)
+    for url in ("/chapters/ch9.js", "/chapters/ch1.js", "/chapters/..%2Fmain.py", "/chapters/main.py", "/main.py"):
+        assert c.get(url, auth=("a", "test")).status_code == 404, url

@@ -14,6 +14,7 @@ URL = os.environ.get("GROQ_URL", "https://api.groq.com/openai/v1/chat/completion
 PASSCODE = os.environ.get("GAME_PASSCODE", "")
 PER_MINUTE = int(os.environ.get("AI_CALLS_PER_MINUTE", "20"))
 
+ROOT = Path(__file__).parent
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 basic = HTTPBasic()
 
@@ -29,8 +30,6 @@ ALLOWED = [re.compile(p) for p in (
     r"\d+x [+−] \d+ = [-−]?\d+\.  x = \?",
     r"\d+\(x \+ \d+\) = \d+\.  x = \?",
     r"If x = \d+, then \d+x \+ \d+ = \?",
-    r"\d+% of ₹\d+ = \?",
-    r"\d+ gold bars cost ₹\d+\. \d+ bars cost\?",
     r"What is the (HCF|LCM) of \d+ and \d+\?",
     r"Square tiles must cover a \d+ ft by \d+ ft floor exactly\. Biggest tile side in ft\?",
     r"Pack \d+ kg and \d+ kg of rice separately in equal bags, none left\. Heaviest bag in kg\?",
@@ -77,7 +76,20 @@ def healthz():
 
 @app.get("/", dependencies=[Depends(gate)])
 def home():
-    return FileResponse(Path(__file__).parent / "index.html")
+    return FileResponse(ROOT / "index.html")
+
+
+@app.get("/lib.js", dependencies=[Depends(gate)])
+def lib():
+    return FileResponse(ROOT / "lib.js", media_type="text/javascript")
+
+
+@app.get("/chapters/{name}", dependencies=[Depends(gate)])
+def chapter(name: str):
+    path = ROOT / "chapters" / name
+    if not re.fullmatch(r"ch[1-7]\.js", name) or not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="text/javascript")
 
 
 @app.post("/ai", dependencies=[Depends(gate)])
