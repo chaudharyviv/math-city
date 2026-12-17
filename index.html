@@ -89,7 +89,7 @@ function card(h,fn){live=0;$('cb').innerHTML=h;$('card').style.display='flex';$(
 function end(win){$('field').innerHTML='';$('msg').textContent='';let ac=Math.round(right/total*100)||0,st=!win?0:ac>=90?3:ac>=75?2:1;
 card(win?`<h1>🏆 Math City is safe!</h1><p style="font-size:34px">${'⭐'.repeat(st)}</p><p><b>Agent ${name.replace(/</g,'')}</b><br>Score ${score} · Accuracy ${ac}% · Mistakes ${miss}</p><p>💎 Math Crystal recovered.<br>Next stop: Biology Jungle.</p><button id="go">Play again</button>`:`<h1>The robots got away</h1><p>You reached <b>${W[wi].name}</b> with ${score} points.<br>Every agent fails a mission. Go get them.</p><button id="go">Try again</button>`,start)}
 function start(){wi=done=score=streak=miss=right=total=0;lives=3;gun=0;$('g1').disabled=true;$('g1').textContent='🔒 Multiply Shotgun (2)';setGun(0);hud();ask()}
-function tick(t){let dt=Math.min((t-(last||t))/1000,.1);last=t;if(live&&$('card').style.display=='none'){left-=dt;if(left<=0)fail('Time up! ')}$('bar').style.width=Math.max(0,left/len*100||100)+'%';requestAnimationFrame(tick)}
+function tick(t){let dt=Math.min((t-(last||t))/1000,.1);last=t;if(live&&$('card').style.display=='none'){left-=dt;if(left<=0){total++;fail('Time up! ')}}$('bar').style.width=Math.max(0,left/len*100||100)+'%';requestAnimationFrame(tick)}
 $('g0').onclick=()=>setGun(0);$('g1').onclick=()=>setGun(1);
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='1')setGun(0);if(e.key=='2')setGun(1)});
 $('go').onclick=()=>{name=$('name').value.trim().replace(/[<>&]/g,'')||'Agent A';$('card').style.display='none';start()};
