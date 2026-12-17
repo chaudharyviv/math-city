@@ -129,3 +129,32 @@ def test_only_chapter_files_are_served():
     c = TestClient(main.app)
     for url in ("/chapters/ch9.js", "/chapters/ch0.js", "/chapters/..%2Fmain.py", "/chapters/main.py", "/main.py"):
         assert c.get(url, auth=("a", "test")).status_code == 404, url
+
+
+STARS = """
+const MC = require('./lib.js');
+const box = text => ({ v: text, getItem() { return this.v; }, setItem(k, v) { this.v = v; } });
+const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('full'); } };
+const store = box(null), all = MC.loadStars(store);
+MC.saveStars(store, all, 2, 2);
+MC.saveStars(store, all, 2, 1);
+MC.saveStars(store, all, 3, 3);
+const memory = MC.loadStars(broken);
+MC.saveStars(broken, memory, 4, 2);
+process.stdout.write(JSON.stringify({
+  saved: MC.loadStars(box(store.v)),
+  blocked: memory,
+  missing: MC.loadStars(null),
+  junk: ['nonsense', 'null', '5', '{"2":9,"3":"3","4":2,"99":1}'].map(t => MC.loadStars(box(t))),
+  thresholds: [100, 90, 89, 75, 74, 0].map(MC.starsFor)
+}));
+"""
+
+
+def test_stars_are_kept_per_chapter_and_survive_bad_storage():
+    r = subprocess.run(["node", "-e", STARS], cwd=ROOT, capture_output=True, encoding="utf-8", check=True)
+    out = json.loads(r.stdout)
+    assert out["saved"] == {"2": 2, "3": 3}  # best result wins
+    assert out["blocked"] == {"4": 2} and out["missing"] == {}
+    assert out["junk"] == [{}, {}, {}, {"4": 2}]
+    assert out["thresholds"] == [3, 3, 2, 2, 1, 1]

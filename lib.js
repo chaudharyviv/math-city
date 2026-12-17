@@ -22,7 +22,26 @@
   // One entry per chapter file. A chapter with no waves shows as "Coming soon".
   const chapters = [];
   const chapter = c => { chapters.push({ waves: [], ...c }); chapters.sort((a, b) => a.id - b.id); };
-  const MC = { R, P, fm, sg, shuffle, question, chapters, chapter };
+  // Best stars (1 to 3) per chapter. Storage can be blocked or hold junk, so
+  // every access is guarded and the game carries on without it.
+  const KEY = 'mathcity.stars';
+  const starsFor = accuracy => accuracy >= 90 ? 3 : accuracy >= 75 ? 2 : 1;
+  function loadStars(store) {
+    const out = {};
+    try {
+      const saved = JSON.parse(store.getItem(KEY));
+      for (let id = 1; id <= 7; id++) if ([1, 2, 3].includes(saved[id])) out[id] = saved[id];
+    } catch (e) {}
+    return out;
+  }
+  function saveStars(store, all, id, stars) {
+    if (stars > (all[id] || 0)) {
+      all[id] = stars;
+      try { store.setItem(KEY, JSON.stringify(all)); } catch (e) {}
+    }
+  }
+
+  const MC = { R, P, fm, sg, shuffle, question, chapters, chapter, starsFor, loadStars, saveStars };
   if (typeof module === 'object') module.exports = MC;
   else window.MC = MC;
 })();
