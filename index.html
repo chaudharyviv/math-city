@@ -48,22 +48,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes die{to{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(40deg)}}
 @keyframes shake{25%{margin-left:-10px}75%{margin-left:10px}}
 @keyframes pop{to{opacity:0;transform:translate(-50%,-120%) scale(1.8)}}
-#card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000b;z-index:10;padding:16px}
-#card div{background:#171136;border:2px solid var(--c);border-radius:20px;padding:26px;max-width:440px;text-align:center}
+#card{position:fixed;inset:0;display:flex;background:#000b;z-index:10;padding:16px;overflow:auto}
+#card div{margin:auto;background:#171136;border:2px solid var(--c);border-radius:20px;padding:26px;max-width:440px;text-align:center}
 #card h1{color:var(--y);font-size:30px;margin-bottom:10px}
 #card p{line-height:1.5;margin:10px 0}
 #card input{font:inherit;padding:10px;border-radius:10px;border:2px solid var(--c);background:#0b0b23;color:#fff;width:100%;text-align:center;user-select:text;-webkit-user-select:text}
-#card button{margin-top:14px;background:var(--p);border:0;border-radius:12px;padding:12px 26px;font-weight:800}
+#card button{margin:14px 4px 0;background:var(--p);border:0;border-radius:12px;padding:12px 26px;font-weight:800}
+#card .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:10px 12px;text-align:left;background:#0b0b23;border:2px solid var(--c)}
+#card .ch small{white-space:nowrap;color:var(--y)}
+#card .ch:disabled{border-color:#555;opacity:.55;cursor:default}
+#card .ch:disabled small{color:#fff}
 </style>
 <div id="card"><div id="cb"><h1>🕵️ Agent A: Math City</h1>
 <p>Professor Chaos sent robots to rob the city bank.<br>Solve the question, then <b>shoot the robot with the right answer</b>.</p>
 <p>Keep a notebook and pencil ready, Agent.</p>
 <input id="name" placeholder="Type your agent name" maxlength="18">
-<button id="go">Start mission</button></div></div>
-<script src="/lib.js"></script><script src="/chapters/ch2.js"></script><script src="/chapters/ch3.js"></script><script src="/chapters/ch7.js"></script>
+<button id="go">Open city map</button></div></div>
+<script src="/lib.js"></script><script src="/chapters/ch1.js"></script><script src="/chapters/ch2.js"></script><script src="/chapters/ch3.js"></script><script src="/chapters/ch4.js"></script><script src="/chapters/ch5.js"></script><script src="/chapters/ch6.js"></script><script src="/chapters/ch7.js"></script>
 <script>
 const $=i=>document.getElementById(i),{R,P,shuffle}=MC;
-const W=[...MC.waves].sort((a,b)=>a.order-b.order);
+let W,chapter;
 let wi,done,lives,score,streak,gun,q,left,len,live,miss,right,total,name='Agent A',ac,last;
 function beep(f,d=.12,ty='square'){try{ac=ac||new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function hud(){$('lives').textContent='❤️'.repeat(lives);$('wave').textContent=W[wi].name;$('score').textContent='⭐ '+score}
@@ -88,14 +92,16 @@ if(wi==W.length-1)return end(1);wi++;done=0;lives=Math.min(3,lives+1);
 if(wi==1){$('g1').disabled=false;$('g1').textContent='💥 Multiply Shotgun (2)';setGun(1)}
 $('field').innerHTML='';
 card(`<h1>${W[wi].name}</h1><p>${wi==1?'🎁 New gun unlocked: <b>Multiply Shotgun</b><br>It earns double points. ':''}${W[wi].intro}</p><p>+1 life</p><button id="go">Ready</button>`,()=>{hud();ask()})}
-function card(h,fn){live=0;$('cb').innerHTML=h;$('card').style.display='flex';$('go').onclick=()=>{$('card').style.display='none';fn()}}
+function card(h,fn){live=0;$('cb').innerHTML=h;$('card').style.display='flex';if($('ai'))say('');if($('go'))$('go').onclick=()=>{$('card').style.display='none';fn()};if($('back'))$('back').onclick=showMap}
+function showMap(){$('field').innerHTML='';$('msg').textContent='';card(`<h1>🗺️ City map</h1>${MC.chapters.map(c=>`<button class="ch" data-id="${c.id}"${c.waves.length?'':' disabled'}><b>Ch ${c.id}. ${c.title}</b><small>${c.waves.length?'Play':'Coming soon'}</small></button>`).join('')}`);
+for(const b of document.querySelectorAll('.ch'))b.onclick=()=>{chapter=MC.chapters.find(c=>c.id==b.dataset.id);W=chapter.waves;$('card').style.display='none';start()}}
 function end(win){$('field').innerHTML='';$('msg').textContent='';let ac=Math.round(right/total*100)||0,st=!win?0:ac>=90?3:ac>=75?2:1;
-card(win?`<h1>🏆 Math City is safe!</h1><p style="font-size:34px">${'⭐'.repeat(st)}</p><p><b>Agent ${name.replace(/</g,'')}</b><br>Score ${score} · Accuracy ${ac}% · Mistakes ${miss}</p><p>💎 Math Crystal recovered.<br>Next stop: Biology Jungle.</p><button id="go">Play again</button>`:`<h1>The robots got away</h1><p>You reached <b>${W[wi].name}</b> with ${score} points.<br>Every agent fails a mission. Go get them.</p><button id="go">Try again</button>`,start)}
+card((win?`<h1>🏆 Chapter ${chapter.id} complete!</h1><p style="font-size:34px">${'⭐'.repeat(st)}</p><p><b>Agent ${name.replace(/</g,'')}</b><br>Score ${score} · Accuracy ${ac}% · Mistakes ${miss}</p><button id="go">Play again</button>`:`<h1>The robots got away</h1><p>You reached <b>${W[wi].name}</b> with ${score} points.<br>Every agent fails a mission. Go get them.</p><button id="go">Try again</button>`)+'<button id="back">Back to map</button>',start)}
 function start(){wi=done=score=streak=miss=right=total=0;lives=3;gun=0;$('g1').disabled=true;$('g1').textContent='🔒 Multiply Shotgun (2)';setGun(0);hud();ask()}
 function tick(t){let dt=Math.min((t-(last||t))/1000,.1);last=t;if(live&&$('card').style.display=='none'){left-=dt;if(left<=0){total++;fail('Time up! ')}}$('bar').style.width=Math.max(0,left/len*100||100)+'%';requestAnimationFrame(tick)}
 $('g0').onclick=()=>setGun(0);$('g1').onclick=()=>setGun(1);
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='1')setGun(0);if(e.key=='2')setGun(1)});
-$('go').onclick=()=>{name=$('name').value.trim().replace(/[<>&]/g,'')||'Agent A';$('card').style.display='none';start()};
+$('go').onclick=()=>{name=$('name').value.trim().replace(/[<>&]/g,'')||'Agent A';showMap()};
 requestAnimationFrame(tick);
 </script><div id="ai" style="position:fixed;left:50%;top:118px;transform:translateX(-50%);width:min(92%,560px);z-index:5;pointer-events:none;text-align:center;font-weight:600;font-size:15px;color:#3ee8ff"></div>
 <button id="hint" style="position:fixed;right:12px;bottom:70px;z-index:5;background:#000a;border:2px solid #3ee8ff;border-radius:12px;padding:10px;font-weight:700">💡 Hint (H)</button>

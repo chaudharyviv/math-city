@@ -34,9 +34,8 @@
       [g, a * b, 2 * l, a + b, l - Math.min(a, b)], positive);
   }
 
-  MC.wave({
-    order: 3, name: 'Wave 3: Bank Vault', time: 30, count: 5,
-    intro: 'The robots reached the vault. Crack the codes with HCF and LCM.',
+  MC.chapter({ id: 3, title: 'Finding Common Ground', waves: [{
+    name: 'Wave 1: Bank Vault', time: 30, count: 5, intro: '',
     make() {
       const k = R(0, 4);
       if (k === 3) return askLcm((a, b) => `What is the LCM of ${a} and ${b}?`);
@@ -49,5 +48,5 @@
       return askHcf(a, b, g,
         `Pack ${a} kg and ${b} kg of rice separately in equal bags, none left. Heaviest bag in kg?`);
     }
-  });
+  }] });
 })(typeof module === 'object' ? require('../lib.js') : window.MC);

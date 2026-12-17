@@ -26,9 +26,9 @@ DUMP = """
 const fs = require('fs');
 const MC = require('./lib.js');
 for (const f of fs.readdirSync('./chapters')) require('./chapters/' + f);
-const out = MC.waves.sort((a, b) => a.order - b.order).map(w => ({
-  order: w.order, name: w.name, count: w.count, time: w.time, intro: w.intro,
-  samples: Array.from({ length: %d }, () => w.make())
+const out = MC.chapters.map(c => ({
+  id: c.id, title: c.title,
+  waves: c.waves.map(w => ({ name: w.name, samples: Array.from({ length: %d }, () => w.make()) }))
 }));
 process.stdout.write(JSON.stringify(out));
 """ % SAMPLES
@@ -65,9 +65,19 @@ def solve(q):
 
 
 @pytest.fixture(scope="module")
-def waves():
+def chapters():
     r = subprocess.run(["node", "-e", DUMP], cwd=ROOT, capture_output=True, encoding="utf-8", check=True)
     return json.loads(r.stdout)
+
+
+@pytest.fixture(scope="module")
+def waves(chapters):
+    return [w for c in chapters for w in c["waves"]]
+
+
+def test_map_has_seven_chapters(chapters):
+    assert [c["id"] for c in chapters] == list(range(1, 8))
+    assert [c["id"] for c in chapters if c["waves"]] == [2, 3, 7]
 
 
 def test_exactly_one_option_is_correct(waves):
@@ -117,5 +127,5 @@ def test_game_scripts_load_only_with_the_passcode():
 
 def test_only_chapter_files_are_served():
     c = TestClient(main.app)
-    for url in ("/chapters/ch9.js", "/chapters/ch1.js", "/chapters/..%2Fmain.py", "/chapters/main.py", "/main.py"):
+    for url in ("/chapters/ch9.js", "/chapters/ch0.js", "/chapters/..%2Fmain.py", "/chapters/main.py", "/main.py"):
         assert c.get(url, auth=("a", "test")).status_code == 404, url

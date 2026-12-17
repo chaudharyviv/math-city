@@ -19,8 +19,10 @@
     return { q, options: [...set].map(fm), answer: 0, why };
   }
 
-  const waves = [];
-  const MC = { R, P, fm, sg, shuffle, question, waves, wave: w => waves.push(w) };
+  // One entry per chapter file. A chapter with no waves shows as "Coming soon".
+  const chapters = [];
+  const chapter = c => { chapters.push({ waves: [], ...c }); chapters.sort((a, b) => a.id - b.id); };
+  const MC = { R, P, fm, sg, shuffle, question, chapters, chapter };
   if (typeof module === 'object') module.exports = MC;
   else window.MC = MC;
 })();

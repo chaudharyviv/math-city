@@ -2,18 +2,17 @@
 (function (MC) {
   const { R, fm, question } = MC;
 
-  MC.wave({
-    order: 2, name: 'Wave 2: Equations', time: 20, count: 5,
-    intro: 'The robots now carry the value of x.',
+  const equations = {
+    name: 'Wave 1: Equations', time: 20, count: 5, intro: '',
     make() {
       const x = R(2, 12), m = R(2, 6), b = R(1, 15);
       return question(`${m}x + ${b} = ${m * x + b}.  x = ?`, x,
         `Take ${b} from both sides: ${m}x = ${m * x}. Divide by ${m}: x = ${x}`);
     }
-  });
+  };
 
-  MC.wave({
-    order: 4, name: 'BOSS: Algebrotron', time: 25, count: 10, boss: true,
+  const boss = {
+    name: 'BOSS: Algebrotron', time: 25, count: 10, boss: true,
     intro: '👹 <b>Algebrotron</b> is here.<br>Every right answer takes 10% of his health.',
     make() {
       const x = R(2, 10), k = R(0, 2), m = R(2, 7), b = R(1, 12);
@@ -24,5 +23,7 @@
       return question(`If x = ${x}, then ${m}x + ${b} = ?`, m * x + b,
         `Put ${x} in place of x: ${m} × ${x} + ${b} = ${m * x + b}`);
     }
-  });
+  };
+
+  MC.chapter({ id: 7, title: 'Finding the Unknown', waves: [equations, boss] });
 })(typeof module === 'object' ? require('../lib.js') : window.MC);

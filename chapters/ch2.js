@@ -2,8 +2,8 @@
 (function (MC) {
   const { R, fm, sg, question } = MC;
 
-  MC.wave({
-    order: 1, name: 'Wave 1: Integers', time: 15, count: 5, intro: '',
+  MC.chapter({ id: 2, title: 'Operations with Integers', waves: [{
+    name: 'Wave 1: Integers', time: 15, count: 5, intro: '',
     make() {
       let a = R(-15, 15), b = R(-12, 12);
       const k = R(0, 2);
@@ -16,5 +16,5 @@
       return question(`${sg(a)} × ${sg(b)} = ?`, a * b || 0,
         `Same signs give +, different signs give −. Answer: ${fm(a * b || 0)}`);
     }
-  });
+  }] });
 })(typeof module === 'object' ? require('../lib.js') : window.MC);
