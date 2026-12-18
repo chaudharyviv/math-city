@@ -22,10 +22,11 @@
   }
 
   // "Who is wrong?": four statements, one false. The options are the four names.
-  const NAMES = ['Asha', 'Ravi', 'Meena', 'Kabir'];
+  const NAMES = ['Asha', 'Ravi', 'Meena', 'Kabir', 'Isha', 'Dev', 'Zoya', 'Aman'];
   function whoIsWrong(statements, wrongAt, why) {
-    const q = 'Who is wrong? ' + statements.map((s, i) => `${NAMES[i]}: ${s}`).join(', ');
-    return { q, options: [NAMES[wrongAt], ...NAMES.filter((_, i) => i !== wrongAt)], answer: 0, why };
+    const names = shuffle(NAMES).slice(0, 4);  // four different names, in a new order each time
+    const q = 'Who is wrong? ' + statements.map((s, i) => `${names[i]}: ${s}`).join(', ');
+    return { q, options: [names[wrongAt], ...names.filter((_, i) => i !== wrongAt)], answer: 0, why };
   }
 
   // Questions must stay short enough for the phone screen and the AI allowlist.

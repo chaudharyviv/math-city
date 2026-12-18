@@ -67,7 +67,7 @@
     id: '2.5', time: 45,
     make() {
       let start, drop, hours;
-      do { start = R(2, 6); drop = R(1, 3); hours = R(3, 8); } while (start - drop * hours > -1 || start - drop * hours < -15);
+      do { start = R(2, 8); drop = R(1, 4); hours = R(2, 10); } while (start - drop * hours > -1 || start - drop * hours < -20);
       return ask(`In Leh it is ${start}°C at 6 pm. It drops ${drop}°C every hour. Temperature after ${hours} hours in °C?`,
         start - drop * hours, `It falls ${drop * hours}°C in ${hours} hours: ${start} − ${drop * hours}.`);
     }

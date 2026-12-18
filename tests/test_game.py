@@ -27,7 +27,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import main  # noqa: E402
 
 SAMPLES = 1000
-NAMES = {"Asha", "Ravi", "Meena", "Kabir"}
+NAMES = {"Asha", "Ravi", "Meena", "Kabir", "Isha", "Dev", "Zoya", "Aman"}
 CLEAN = r"−?(0|[1-9]\d*)(\.\d{0,3}[1-9])?"  # no 0.50, no 0.020000000000000004
 MONEY = r"\d+\.\d{2}"
 
@@ -98,7 +98,7 @@ LCM_STORIES = [
 def solve(q):
     """The answer worked out from the question text alone (a Fraction, or a name)."""
     if m := re.fullmatch(r"Who is wrong\? (.+)", q):
-        rows = re.findall(r"(Asha|Ravi|Meena|Kabir): ([^=]+)=(−?[\d.]+)", m[1])
+        rows = re.findall(r"(Asha|Ravi|Meena|Kabir|Isha|Dev|Zoya|Aman): ([^=]+)=(−?[\d.]+)", m[1])
         assert len(rows) == 4, q
         wrong = [n for n, lhs, rhs in rows if statement_value(lhs) != num(rhs)]
         assert len(wrong) == 1, q  # exactly one false statement
@@ -368,3 +368,24 @@ def test_stars_are_kept_per_chapter_and_survive_bad_storage():
     assert out["blocked"] == {"4": 2} and out["missing"] == {}
     assert out["junk"] == [{}, {}, {}, {"4": 2}]
     assert out["thresholds"] == [3, 3, 2, 2, 1, 1]
+
+
+DISTINCT = """
+const MC = require('./lib.js');
+for (const f of require('fs').readdirSync('./chapters')) require('./chapters/' + f);
+const out = {};
+for (const c of MC.chapters) for (const w of c.waves) if (w.templates) for (const t of w.templates) {
+  const seen = new Set();
+  for (let i = 0; i < 20000; i++) seen.add(t.make().q);
+  out[t.id] = seen.size;
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def test_every_template_can_make_at_least_50_different_questions():
+    r = subprocess.run(["node", "-e", DISTINCT], cwd=ROOT, capture_output=True, encoding="utf-8", check=True)
+    counts = json.loads(r.stdout)
+    assert len(counts) == 36
+    narrow = {k: v for k, v in counts.items() if v < 50}
+    assert not narrow, f"ranges too narrow, widen them: {narrow}"

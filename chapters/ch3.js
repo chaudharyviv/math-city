@@ -52,8 +52,8 @@
       do {
         factors = [];
         const count = R(2, 4);
-        for (let i = 0; i < count; i++) factors.push(P([2, 3, 5, 7]));
-      } while (new Set(factors).size < 2 || factors.reduce((x, y) => x * y) > 210);
+        for (let i = 0; i < count; i++) factors.push(P([2, 3, 5, 7, 11]));
+      } while (new Set(factors).size < 2 || factors.reduce((x, y) => x * y) > 420);
       const number = factors.reduce((x, y) => x * y);
       const hidden = factors.splice(R(0, factors.length - 1), 1)[0];
       const shown = factors.sort((x, y) => x - y);
@@ -102,7 +102,7 @@
   // ---- Wave 2: LCM
   const lcmDirect = {
     id: '3.7', time: 30,
-    make() { const [a, b] = distinct(3, 12); return askLcm(`What is the LCM of ${a} and ${b}?`, a, b); }
+    make() { const [a, b] = distinct(3, 20); return askLcm(`What is the LCM of ${a} and ${b}?`, a, b); }
   };
 
   function distinct(low, high) {
@@ -114,7 +114,7 @@
   const trains = {
     id: '3.8', time: 45,
     make() {
-      const g = R(2, 5), [m, n] = coprimePair(2, 6), a = g * m, b = g * n;
+      const g = R(2, 6), [m, n] = coprimePair(2, 8), a = g * m, b = g * n;
       return askLcm(`Pune trains leave every ${a} min, Nashik trains every ${b}. Minutes till both leave again?`, a, b);
     }
   };
@@ -122,7 +122,7 @@
   const rainAndWind = {
     id: '3.9', time: 45,
     make() {
-      const [a, b] = distinct(3, 9);
+      const [a, b] = distinct(2, 12);
       return askLcm(`Rain is checked every ${a} days, wind every ${b} days. Both done today. Days till both again?`, a, b);
     }
   };
