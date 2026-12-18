@@ -42,7 +42,7 @@
   // ---- Wave 1: HCF
   const hcfDirect = {
     id: '3.1', time: 30,
-    make() { const [a, b, g] = pair(3, 12, 9); return askHcf(`What is the HCF of ${a} and ${b}?`, a, b, g); }
+    make() { const [a, b, g] = pair(3, 15, 11); return askHcf(`What is the HCF of ${a} and ${b}?`, a, b, g); }
   };
 
   const primeFactor = {
@@ -51,9 +51,9 @@
       let factors;
       do {
         factors = [];
-        const count = R(2, 4);
-        for (let i = 0; i < count; i++) factors.push(P([2, 3, 5, 7, 11]));
-      } while (new Set(factors).size < 2 || factors.reduce((x, y) => x * y) > 420);
+        const count = R(2, 5);
+        for (let i = 0; i < count; i++) factors.push(P([2, 3, 5, 7, 11, 13]));
+      } while (new Set(factors).size < 2 || factors.reduce((x, y) => x * y) > 840);
       const number = factors.reduce((x, y) => x * y);
       const hidden = factors.splice(R(0, factors.length - 1), 1)[0];
       const shown = factors.sort((x, y) => x - y);
@@ -66,7 +66,7 @@
   const kits = {
     id: '3.3', time: 45,
     make() {
-      const [a, b, g] = pair(2, 8, 7);
+      const [a, b, g] = pair(2, 10, 9);
       return askHcf(`A coach packs ${a} bats and ${b} balls into identical kits, none left over. Most kits?`, a, b, g);
     }
   };
@@ -114,7 +114,7 @@
   const trains = {
     id: '3.8', time: 45,
     make() {
-      const g = R(2, 6), [m, n] = coprimePair(2, 8), a = g * m, b = g * n;
+      const g = R(2, 9), [m, n] = coprimePair(2, 9), a = g * m, b = g * n;
       return askLcm(`Pune trains leave every ${a} min, Nashik trains every ${b}. Minutes till both leave again?`, a, b);
     }
   };
@@ -122,7 +122,7 @@
   const rainAndWind = {
     id: '3.9', time: 45,
     make() {
-      const [a, b] = distinct(2, 12);
+      const [a, b] = distinct(2, 20);
       return askLcm(`Rain is checked every ${a} days, wind every ${b} days. Both done today. Days till both again?`, a, b);
     }
   };
@@ -130,7 +130,7 @@
   const toranOrIdli = {
     id: '3.10', time: 35,
     make() {
-      const [a, b] = distinct(3, 12);
+      const [a, b] = distinct(3, 20);
       if (R(0, 1)) return askLcm(`Strips of ${a} cm and ${b} cm make two torans of equal length. Shortest length in cm?`, a, b);
       return askLcm(`Idli on multiples of ${a}, vada on multiples of ${b}. First number to get both?`, a, b);
     }
@@ -139,7 +139,7 @@
   const otherNumber = {
     id: '3.11', time: 45,
     make() {
-      const g = R(2, 6), [m, n] = coprimePair(2, 8), a = g * m, other = g * n, l = g * m * n;
+      const g = R(2, 9), [m, n] = coprimePair(2, 9), a = g * m, other = g * n, l = g * m * n;
       return question(`Two numbers have HCF ${g} and LCM ${l}. One is ${a}. What is the other?`, other,
         `HCF × LCM = product of the numbers: ${g} × ${l} = ${g * l}. Divide by ${a}.`,
         { wrong: [l, g, l - a, a + g, l / g], ok: positive });

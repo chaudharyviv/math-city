@@ -43,22 +43,52 @@
   // A template may set its own `time`; otherwise the wave's time is used.
   function wave(def) {
     let last = null;
-    return {
+    const w = {
       ...def,
       make() {
         const pool = def.templates.filter(t => t !== last);
         last = P(pool.length ? pool : def.templates);
-        const q = last.make();
+        const seen = recent(w.chapterId);
+        let q = last.make();
+        // Asked in the last 30? Roll again, at most 20 times, then accept so it can never loop.
+        for (let tries = 0; tries < MAX_REROLLS && seen.includes(q.q); tries++) q = last.make();
+        remember(w.chapterId, q.q);
         q.template = last.id;
         if (last.time) q.time = last.time;
         return q;
       }
     };
+    return w;
+  }
+
+  // The last 30 questions per chapter, kept in localStorage so they survive a reload.
+  // Storage can be missing or blocked: then the list lives in memory for this visit.
+  const REMEMBER = 30, MAX_REROLLS = 20, RECENT_KEY = 'mathcity.recent.';
+  let storage = null;
+  const memory = {};
+  const useStorage = s => { storage = s; for (const id in memory) delete memory[id]; };
+  function recent(id) {
+    if (!memory[id]) {
+      let saved = [];
+      try { saved = JSON.parse(storage.getItem(RECENT_KEY + id)); } catch (e) {}
+      memory[id] = Array.isArray(saved) ? saved.filter(x => typeof x === 'string').slice(-REMEMBER) : [];
+    }
+    return memory[id];
+  }
+  function remember(id, text) {
+    const list = recent(id);
+    list.push(text);
+    if (list.length > REMEMBER) list.splice(0, list.length - REMEMBER);
+    try { storage.setItem(RECENT_KEY + id, JSON.stringify(list)); } catch (e) {}
   }
 
   // One entry per chapter file. A chapter with no waves shows as "Coming soon".
   const chapters = [];
-  const chapter = c => { chapters.push({ waves: [], ...c }); chapters.sort((a, b) => a.id - b.id); };
+  const chapter = c => {
+    for (const w of c.waves || []) w.chapterId = c.id;
+    chapters.push({ waves: [], ...c });
+    chapters.sort((a, b) => a.id - b.id);
+  };
 
   // Best stars (1 to 3) per chapter. Storage can be blocked or hold junk, so
   // every access is guarded and the game carries on without it.
@@ -79,7 +109,7 @@
     }
   }
 
-  const MC = { R, P, fm, sg, shuffle, question, whoIsWrong, fit, wave, chapters, chapter, starsFor, loadStars, saveStars };
+  const MC = { R, P, fm, sg, shuffle, question, whoIsWrong, fit, wave, useStorage, chapters, chapter, starsFor, loadStars, saveStars };
   if (typeof module === 'object') module.exports = MC;
   else window.MC = MC;
 })();

@@ -389,3 +389,67 @@ def test_every_template_can_make_at_least_50_different_questions():
     assert len(counts) == 36
     narrow = {k: v for k, v in counts.items() if v < 50}
     assert not narrow, f"ranges too narrow, widen them: {narrow}"
+
+
+MEMORY = """
+const MC = require('./lib.js');
+for (const f of require('fs').readdirSync('./chapters')) require('./chapters/' + f);
+const fake = (init = {}) => ({ data: { ...init }, getItem(k) { return k in this.data ? this.data[k] : null; },
+                              setItem(k, v) { this.data[k] = v; } });
+const out = {};
+
+// 200 questions per chapter, with the memory switched on
+out.repeats = {};
+for (const c of MC.chapters) {
+  const waves = c.waves.filter(w => w.templates);
+  if (!waves.length) continue;
+  out.repeats[c.id] = [];
+  for (let trial = 0; trial < 20; trial++) {  // 20 fresh visits of 200 questions each
+    MC.useStorage(fake());
+    const seen = new Set(); let repeats = 0;
+    for (let i = 0; i < 200; i++) { const q = waves[i % waves.length].make().q; if (seen.has(q)) repeats++; seen.add(q); }
+    out.repeats[c.id].push(repeats);
+  }
+}
+
+// the last 30 are kept per chapter, and they survive a reload
+const store = fake();
+MC.useStorage(store);
+const ch2 = MC.chapters.find(c => c.id === 2).waves[0];
+for (let i = 0; i < 100; i++) ch2.make();
+out.keys = Object.keys(store.data).sort();
+out.kept = JSON.parse(store.data['mathcity.recent.2']).length;
+MC.useStorage(store);  // "reload": memory is read back from storage
+const before = JSON.parse(store.data['mathcity.recent.2']);
+const q = ch2.make().q;
+out.reloaded = before.length === 30 && JSON.parse(store.data['mathcity.recent.2']).slice(-1)[0] === q;
+
+// a template that can only make one question never loops: 1 try + 20 re-rolls, then it is accepted
+let calls = 0;
+const stuck = MC.wave({ name: 'x', time: 10, count: 1, templates: [{ id: 'x', make: () => { calls++; return { q: 'same', options: ['1','2','3','4'], answer: 0, why: '' }; } }] });
+MC.chapter({ id: 99, title: 'test', waves: [stuck] });
+MC.useStorage(fake());
+stuck.make(); calls = 0;
+stuck.make();
+out.stuckCalls = calls;
+
+// broken storage never stops the game
+MC.useStorage({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } });
+out.blocked = ch2.make().q.length > 0;
+MC.useStorage(fake({ 'mathcity.recent.2': '{junk' }));
+out.junk = ch2.make().q.length > 0;
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def test_recent_questions_are_remembered_and_repeats_are_rare():
+    r = subprocess.run(["node", "-e", MEMORY], cwd=ROOT, capture_output=True, encoding="utf-8", check=True)
+    out = json.loads(r.stdout)
+    assert set(out["repeats"]) == {"2", "3", "4"}
+    for chapter, trials in out["repeats"].items():  # exact repeats in 200 questions: a few, never many
+        assert sum(trials) / len(trials) <= 5 and max(trials) <= 15, (chapter, trials)
+    assert out["keys"] == ["mathcity.recent.2"]  # kept per chapter
+    assert out["kept"] == 30  # only the last 30
+    assert out["reloaded"]
+    assert out["stuckCalls"] == 21  # 1 try + 20 re-rolls, then it gives up
+    assert out["blocked"] and out["junk"]

@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 const $=i=>document.getElementById(i),{R,P,shuffle}=MC;
 let W,chapter;
-const store=(()=>{try{return localStorage}catch(e){return null}})(),best=MC.loadStars(store);
+const store=(()=>{try{return localStorage}catch(e){return null}})(),best=MC.loadStars(store);MC.useStorage(store);
 let wi,done,lives,score,streak,gun,q,left,len,live,miss,right,total,name='Agent A',ac,last;
 function beep(f,d=.12,ty='square'){try{ac=ac||new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function hud(){$('lives').textContent='❤️'.repeat(lives);$('wave').textContent=W[wi].name;$('score').textContent='⭐ '+score}
