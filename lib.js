@@ -21,9 +21,44 @@
     return { q, options: [...set].map(show), answer: 0, why };
   }
 
+  // "Who is wrong?": four statements, one false. The options are the four names.
+  const NAMES = ['Asha', 'Ravi', 'Meena', 'Kabir'];
+  function whoIsWrong(statements, wrongAt, why) {
+    const q = 'Who is wrong? ' + statements.map((s, i) => `${NAMES[i]}: ${s}`).join(', ');
+    return { q, options: [NAMES[wrongAt], ...NAMES.filter((_, i) => i !== wrongAt)], answer: 0, why };
+  }
+
+  // Questions must stay short enough for the phone screen and the AI allowlist.
+  const MAX_LENGTH = 100;
+  function fit(make) {
+    for (let i = 0; i < 500; i++) {
+      const q = make();
+      if (q.q.length <= MAX_LENGTH) return q;
+    }
+    throw new Error('could not make a short enough question');
+  }
+
+  // A wave draws from its templates, never the same one twice in a row.
+  // A template may set its own `time`; otherwise the wave's time is used.
+  function wave(def) {
+    let last = null;
+    return {
+      ...def,
+      make() {
+        const pool = def.templates.filter(t => t !== last);
+        last = P(pool.length ? pool : def.templates);
+        const q = last.make();
+        q.template = last.id;
+        if (last.time) q.time = last.time;
+        return q;
+      }
+    };
+  }
+
   // One entry per chapter file. A chapter with no waves shows as "Coming soon".
   const chapters = [];
   const chapter = c => { chapters.push({ waves: [], ...c }); chapters.sort((a, b) => a.id - b.id); };
+
   // Best stars (1 to 3) per chapter. Storage can be blocked or hold junk, so
   // every access is guarded and the game carries on without it.
   const KEY = 'mathcity.stars';
@@ -43,7 +78,7 @@
     }
   }
 
-  const MC = { R, P, fm, sg, shuffle, question, chapters, chapter, starsFor, loadStars, saveStars };
+  const MC = { R, P, fm, sg, shuffle, question, whoIsWrong, fit, wave, chapters, chapter, starsFor, loadStars, saveStars };
   if (typeof module === 'object') module.exports = MC;
   else window.MC = MC;
 })();

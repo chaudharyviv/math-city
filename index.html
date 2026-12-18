@@ -74,7 +74,7 @@ function beep(f,d=.12,ty='square'){try{ac=ac||new AudioContext();let o=ac.create
 function hud(){$('lives').textContent='❤️'.repeat(lives);$('wave').textContent=W[wi].name;$('score').textContent='⭐ '+score}
 function setGun(i){if(i&&$('g1').disabled)return;gun=i;$('g0').classList.toggle('on',!i);$('g1').classList.toggle('on',!!i)}
 function pop(e,t){let d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';$('game').append(d);setTimeout(()=>d.remove(),600)}
-function ask(){let w=W[wi];q=w.make();len=left=w.time;live=1;$('qt').textContent=q.q;$('ai').style.top=$('q').getBoundingClientRect().bottom+6+'px';
+function ask(){let w=W[wi];q=w.make();len=left=q.time||w.time;live=1;$('qt').textContent=q.q;$('ai').style.top=$('q').getBoundingClientRect().bottom+6+'px';
 let a=shuffle(q.options.map((t,i)=>[t,i])),f=$('field');f.innerHTML='';
 let pos=w.boss?[[15,38],[85,38],[24,67],[76,67]]:[[27,42],[73,42],[27,66],[73,66]];
 if(w.boss)f.innerHTML=`<div id="boss"><i>👹</i><div id="hp"><div style="width:${100-done*100/w.count}%"></div></div></div>`;
